@@ -126,3 +126,9 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Pokédex
+# Nombre de Pokémon importés par défaut (les 251 premiers = générations 1 et 2).
+POKEDEX_DEFAULT_LIMIT = 251
+POKEAPI_BASE_URL = 'https://pokeapi.co/api/v2/'
