@@ -1,0 +1,69 @@
+{% extends 'pokedex/base.html' %}
+{% load pokedex_tags %}
+{% block title %}{{ team.name }}{% endblock %}
+
+{% block content %}
+<section class="list-header">
+  <div>
+    <p class="muted"><a href="{% url 'team_list' %}">← Mes équipes</a></p>
+    <h1>{{ team.name }}</h1>
+    <p class="muted">{{ pokemons|length }}/5 Pokémon · total des stats {{ total_stats }} · {{ team.wins }} V / {{ team.losses }} D</p>
+  </div>
+  <div class="actions">
+    {% if team.is_complete %}<a class="btn" href="{% url 'battle_setup' %}?team={{ team.id }}">⚔️ Combattre</a>{% endif %}
+    <a class="btn btn-ghost" href="{% url 'team_edit' team.id %}">Modifier</a>
+    <form method="post" action="{% url 'team_delete' team.id %}" onsubmit="return confirm('Supprimer l\'équipe « {{ team.name|escapejs }} » ?');">
+      {% csrf_token %}<button class="btn btn-danger" type="submit">Supprimer</button>
+    </form>
+  </div>
+</section>
+
+{% if not team.is_complete %}
+<div class="message message-warning">Il manque {{ empty_slots|length }} Pokémon pour pouvoir combattre. Ajoutez-en depuis le <a href="{% url 'pokemon_list' %}">Pokédex</a> ou via « Modifier ».</div>
+{% endif %}
+
+<div class="team-members">
+  {% for p in pokemons %}
+  <div class="member-card type-bg-{{ p.type1.name }}">
+    <form method="post" action="{% url 'team_remove_member' team.id p.id %}" class="remove-form">
+      {% csrf_token %}<button type="submit" title="Retirer de l'équipe" aria-label="Retirer {{ p.name_fr }}">×</button>
+    </form>
+    <a href="{{ p.get_absolute_url }}">
+      <img src="{{ p.artwork }}" alt="{{ p.name_fr }}" width="150" height="150" loading="lazy">
+      <span class="poke-number">#{{ p.number }}</span>
+      <strong class="poke-name">{{ p.name_fr }}</strong>
+    </a>
+    <span class="poke-types">
+      {% for t in p.types %}{% include 'pokedex/_type_badge.html' with type=t small=True %}{% endfor %}
+    </span>
+    <ul class="mini-stats">
+      {% for label, value in p.stats %}
+      <li><span>{{ label }}</span><span class="stat-bar"><span class="{{ value|stat_class }}" style="width: {% widthratio value 255 100 %}%"></span></span><b>{{ value }}</b></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+  {% for _ in empty_slots %}
+  <a class="member-card empty" href="{% url 'team_edit' team.id %}">
+    <span class="pokeball faded" aria-hidden="true"></span>
+    <span class="muted">Emplacement libre</span>
+  </a>
+  {% endfor %}
+</div>
+
+{% if pokemons %}
+<section class="panel">
+  <h2>Couverture défensive de l'équipe</h2>
+  <p class="muted small">Pour chaque type d'attaque : nombre de membres vulnérables (rouge) et résistants (vert).</p>
+  <div class="coverage">
+    {% for c in coverage %}
+    <div class="coverage-cell {% if c.weak >= 3 %}danger{% endif %}">
+      {% include 'pokedex/_type_badge.html' with type=c.type small=True %}
+      <span class="weak" title="Vulnérables">{% if c.weak %}▲ {{ c.weak }}{% else %}·{% endif %}</span>
+      <span class="resist" title="Résistants">{% if c.resist %}▼ {{ c.resist }}{% else %}·{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

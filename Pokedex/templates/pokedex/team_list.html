@@ -1,0 +1,57 @@
+{% extends 'pokedex/base.html' %}
+{% block title %}Mes équipes{% endblock %}
+
+{% block content %}
+<section class="list-header">
+  <div>
+    <h1>Mes équipes</h1>
+    <p class="muted">Formez des équipes de {{ team_size }} Pokémon pour les envoyer au combat.</p>
+  </div>
+  <a class="btn" href="{% url 'team_create' %}">➕ Nouvelle équipe</a>
+</section>
+
+{% if teams %}
+<div class="team-grid">
+  {% for team in teams %}
+  <a class="team-card" href="{{ team.get_absolute_url }}">
+    <header>
+      <h2>{{ team.name }}</h2>
+      {% with n=team.members.all|length %}
+      <span class="chip {% if n == team_size %}chip-ok{% else %}chip-warn{% endif %}">{{ n }}/{{ team_size }}</span>
+      {% endwith %}
+    </header>
+    <div class="team-sprites">
+      {% for m in team.members.all %}
+        <img src="{{ m.pokemon.sprite }}" alt="{{ m.pokemon.name_fr }}" title="{{ m.pokemon.name_fr }}" width="80" height="80" loading="lazy">
+      {% endfor %}
+    </div>
+    <footer class="muted small">
+      {{ team.wins }} victoire{{ team.wins|pluralize }} · {{ team.losses }} défaite{{ team.losses|pluralize }}
+    </footer>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<section class="empty-state">
+  <span class="pokeball big" aria-hidden="true"></span>
+  <h2>Aucune équipe pour l'instant</h2>
+  <p class="muted">Créez-en une ici, ou ajoutez des Pokémon depuis leur fiche du Pokédex.</p>
+  <a class="btn" href="{% url 'team_create' %}">Créer ma première équipe</a>
+</section>
+{% endif %}
+
+{% if records %}
+<section class="panel history">
+  <h2>Derniers combats</h2>
+  <ul>
+    {% for r in records %}
+    <li>
+      <span class="chip {% if r.won %}chip-ok{% else %}chip-bad{% endif %}">{% if r.won %}Victoire{% else %}Défaite{% endif %}</span>
+      <strong>{{ r.team_name }}</strong> contre {{ r.opponent_name }}
+      <span class="muted small">— {{ r.turns }} tour{{ r.turns|pluralize }}, {{ r.played_at|date:'d/m/Y H:i' }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

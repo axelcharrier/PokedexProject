@@ -1,0 +1,75 @@
+{% extends 'pokedex/base.html' %}
+{% load pokedex_tags %}
+{% block title %}{% if q %}Recherche « {{ q }} »{% else %}Tous les Pokémon{% endif %}{% endblock %}
+
+{% block content %}
+{% if total_count == 0 %}
+  <section class="empty-state">
+    <span class="pokeball big" aria-hidden="true"></span>
+    <h1>Le Pokédex est vide</h1>
+    <p>Importez les Pokémon depuis PokeAPI avec la commande :</p>
+    <pre><code>python manage.py import_pokemon</code></pre>
+    <p class="muted">Vous pouvez aussi ouvrir directement une fiche (ex. <a href="{% url 'pokemon_detail' 25 %}">n°025</a>) : elle sera téléchargée à la volée.</p>
+  </section>
+{% else %}
+<section class="list-header">
+  <div>
+    <h1>{% if q %}Résultats pour « {{ q }} »{% else %}Pokédex{% endif %}</h1>
+    <p class="muted">{{ page.paginator.count }} Pokémon{% if filtered %} trouvé{{ page.paginator.count|pluralize }} sur {{ total_count }}{% endif %}</p>
+  </div>
+  <a class="btn btn-ghost" href="{% url 'pokemon_random' %}">🎲 Au hasard</a>
+</section>
+
+<form class="filters" method="get">
+  {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+  <label>Type
+    <select name="type" onchange="this.form.submit()">
+      <option value="">Tous</option>
+      {% for t in types %}<option value="{{ t.name }}" {% if t.name == type_filter %}selected{% endif %}>{{ t.name_fr }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Génération
+    <select name="gen" onchange="this.form.submit()">
+      <option value="">Toutes</option>
+      {% for g in generations %}<option value="{{ g }}" {% if g|stringformat:'s' == gen_filter %}selected{% endif %}>Génération {{ g }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Trier par
+    <select name="sort" onchange="this.form.submit()">
+      {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if filtered %}<a class="reset-link" href="{% url 'pokemon_list' %}">Réinitialiser</a>{% endif %}
+  <noscript><button class="btn" type="submit">Filtrer</button></noscript>
+</form>
+
+{% if page.object_list %}
+<div class="poke-grid">
+  {% for p in page %}
+  <a class="poke-card type-bg-{{ p.type1.name }}" href="{{ p.get_absolute_url }}">
+    <span class="poke-number">#{{ p.number }}</span>
+    <img src="{{ p.artwork }}" alt="{{ p.name_fr }}" loading="lazy" width="140" height="140">
+    <span class="poke-name">{{ p.name_fr }}</span>
+    <span class="poke-types">
+      {% include 'pokedex/_type_badge.html' with type=p.type1 small=True %}
+      {% if p.type2 %}{% include 'pokedex/_type_badge.html' with type=p.type2 small=True %}{% endif %}
+    </span>
+  </a>
+  {% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+<nav class="pagination" aria-label="Pagination">
+  {% if page.has_previous %}<a class="btn btn-ghost" href="?{% query_with querystring page=page.previous_page_number %}">← Précédent</a>{% endif %}
+  <span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-ghost" href="?{% query_with querystring page=page.next_page_number %}">Suivant →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+  <section class="empty-state">
+    <h2>Aucun Pokémon ne correspond</h2>
+    <p class="muted">Essayez un autre nom (français ou anglais) ou un numéro, par exemple <a href="?q=pika">pika</a> ou <a href="?q=150">150</a>.</p>
+  </section>
+{% endif %}
+{% endif %}
+{% endblock %}

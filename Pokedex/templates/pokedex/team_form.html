@@ -1,0 +1,38 @@
+{% extends 'pokedex/base.html' %}
+{% block title %}{% if team %}Modifier {{ team.name }}{% else %}Nouvelle équipe{% endif %}{% endblock %}
+
+{% block content %}
+<section class="list-header">
+  <div>
+    <p class="muted"><a href="{% if team %}{{ team.get_absolute_url }}{% else %}{% url 'team_list' %}{% endif %}">← Retour</a></p>
+    <h1>{% if team %}Modifier « {{ team.name }} »{% else %}Nouvelle équipe{% endif %}</h1>
+  </div>
+</section>
+
+<form method="post" class="panel team-form">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="message message-error">{{ form.non_field_errors|join:' ' }}</div>{% endif %}
+
+  <div class="field">
+    <label for="{{ form.name.id_for_label }}">Nom de l'équipe</label>
+    {{ form.name }}
+    {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+
+  <div class="slots">
+    {% for field in form.slot_fields %}
+    <div class="slot">
+      <img class="slot-preview empty" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="96" height="96">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-ghost" id="random-team">🎲 Remplir au hasard</button>
+    <button type="submit" class="btn">Enregistrer l'équipe</button>
+  </div>
+</form>
+{{ pokemons_json|json_script:'sprites-data' }}
+{% endblock %}

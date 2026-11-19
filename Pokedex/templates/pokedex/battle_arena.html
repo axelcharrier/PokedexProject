@@ -1,0 +1,120 @@
+{% extends 'pokedex/base.html' %}
+{% load pokedex_tags %}
+{% block title %}Combat — Tour {{ state.turn }}{% endblock %}
+{% block body_class %}battle-page{% endblock %}
+
+{% block content %}
+<div class="battle-header">
+  <div>
+    <h1>{{ player.name }} <span class="vs">VS</span> {{ ai.name }}</h1>
+    <p class="muted small">Tour {{ state.turn }} · Difficulté {{ difficulty_label }}</p>
+  </div>
+  {% if state.phase != 'over' %}
+  <form method="post" action="{% url 'battle_forfeit' %}" onsubmit="return confirm('Abandonner le combat ?');">
+    {% csrf_token %}<button class="btn btn-ghost btn-small" type="submit">🏳️ Abandonner</button>
+  </form>
+  {% endif %}
+</div>
+
+<section class="arena" aria-label="Terrain de combat">
+  {# ---------- Adversaire ---------- #}
+  <div class="combatant foe">
+    <div class="hp-box">
+      <div class="hp-title">
+        <strong>{{ ai.fighter.name }}</strong><span class="level">N.50</span>
+      </div>
+      <div class="hp-types">{% for t in ai.fighter.type_badges %}<span class="type-badge small type-{{ t.0 }}">{{ t.1 }}</span>{% endfor %}</div>
+      <div class="hp-line"><span class="hp-label">PV</span>
+        <div class="hp-bar"><span class="{{ ai.fighter.hp|hp_class:ai.fighter.max_hp }}" data-from="{{ ai.from_hp|percent:ai.fighter.max_hp }}" style="width: {{ ai.fighter.hp|percent:ai.fighter.max_hp }}%"></span></div>
+      </div>
+      <div class="balls">{% for f in ai.fighters %}<span class="ball {% if f.hp <= 0 %}ko{% endif %}" title="{% if f.hp <= 0 %}K.O.{% else %}Pokémon valide{% endif %}"></span>{% endfor %}</div>
+    </div>
+    <div class="platform">
+      <img class="sprite anim-{{ state.anim.ai|default:'none' }}" src="{{ ai.fighter.sprite_front }}" alt="{{ ai.fighter.name }} adverse">
+    </div>
+  </div>
+
+  {# ---------- Joueur ---------- #}
+  <div class="combatant ally">
+    <div class="platform">
+      <img class="sprite back anim-{{ state.anim.player|default:'none' }}" src="{{ player.fighter.sprite_back }}" alt="Votre {{ player.fighter.name }}">
+    </div>
+    <div class="hp-box">
+      <div class="hp-title">
+        <strong>{{ player.fighter.name }}</strong><span class="level">N.50</span>
+      </div>
+      <div class="hp-types">{% for t in player.fighter.type_badges %}<span class="type-badge small type-{{ t.0 }}">{{ t.1 }}</span>{% endfor %}</div>
+      <div class="hp-line"><span class="hp-label">PV</span>
+        <div class="hp-bar"><span class="{{ player.fighter.hp|hp_class:player.fighter.max_hp }}" data-from="{{ player.from_hp|percent:player.fighter.max_hp }}" style="width: {{ player.fighter.hp|percent:player.fighter.max_hp }}%"></span></div>
+      </div>
+      <div class="hp-numbers"><span data-count-from="{{ player.from_hp }}">{{ player.fighter.hp }}</span> / {{ player.fighter.max_hp }}</div>
+    </div>
+  </div>
+</section>
+
+<section class="battle-log" aria-live="polite">
+  {% for entry in state.log %}
+    <p class="log-{{ entry.kind }}">{{ entry.text }}</p>
+  {% endfor %}
+</section>
+
+{% if state.phase == 'over' %}
+<section class="battle-result {% if state.winner == 'player' %}win{% else %}lose{% endif %}">
+  <h2>{% if state.winner == 'player' %}🏆 Victoire !{% else %}💀 Défaite…{% endif %}</h2>
+  <p>Combat terminé en {{ state.turn|add:'-1' }} tour{{ state.turn|add:'-1'|pluralize }}. Il vous restait {{ player.alive }} Pokémon valide{{ player.alive|pluralize }}.</p>
+  <div class="actions center">
+    <form method="post" action="{% url 'battle_reset' %}">{% csrf_token %}<button class="btn btn-big" type="submit">Nouveau combat</button></form>
+    <a class="btn btn-ghost" href="{% url 'team_list' %}">Mes équipes</a>
+  </div>
+</section>
+{% else %}
+<section class="controls" id="controls">
+  {% if state.phase == 'choose' %}
+  <div class="control-block">
+    <h2>Que doit faire {{ player.fighter.name }} ?</h2>
+    <form method="post" class="moves-grid">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="move">
+      {% if no_pp %}
+        <button class="move-btn type-bg-normal" name="index" value="0" type="submit">
+          <span class="move-name">Lutte</span><span class="move-meta">Plus de PP ! Contrecoup ¼ PV</span>
+        </button>
+      {% else %}
+      {% for m in moves %}
+        <button class="move-btn type-bg-{{ m.type }}" name="index" value="{{ m.index }}" type="submit" {% if m.pp <= 0 %}disabled{% endif %}>
+          <span class="move-name">{{ m.name_fr }}</span>
+          <span class="move-meta">
+            <span class="type-badge small type-{{ m.type }}">{{ m.type_fr }}</span>
+            Puiss. {{ m.power }} · {% if m.damage_class == 'special' %}Spé.{% else %}Phy.{% endif %}
+          </span>
+          <span class="move-foot">
+            <span>PP {{ m.pp }}/{{ m.max_pp }}</span>
+            {% if m.effectiveness > 1 %}<span class="eff eff-super">Super efficace</span>
+            {% elif m.effectiveness == 0 %}<span class="eff eff-none">Aucun effet</span>
+            {% elif m.effectiveness < 1 %}<span class="eff eff-weak">Peu efficace</span>{% endif %}
+          </span>
+        </button>
+      {% endfor %}
+      {% endif %}
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="control-block {% if state.phase == 'switch' %}highlight{% endif %}">
+    <h2>{% if state.phase == 'switch' %}{{ player.fighter.name }} est K.O. ! Qui envoyer ?{% else %}Changer de Pokémon{% endif %}</h2>
+    <form method="post" class="switch-grid">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="switch">
+      {% for f in player.fighters %}
+      <button class="switch-btn {% if f.is_active %}active{% endif %}" name="index" value="{{ f.index }}" type="submit" {% if f.hp <= 0 or f.is_active %}disabled{% endif %}>
+        <img src="{{ f.id|sprite_url }}" alt="" width="64" height="64">
+        <span class="switch-name">{{ f.name }}</span>
+        <span class="hp-bar thin"><span class="{{ f.hp|hp_class:f.max_hp }}" style="width: {{ f.hp|percent:f.max_hp }}%"></span></span>
+        <span class="small muted">{% if f.hp <= 0 %}K.O.{% else %}{{ f.hp }}/{{ f.max_hp }} PV{% endif %}</span>
+      </button>
+      {% endfor %}
+    </form>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

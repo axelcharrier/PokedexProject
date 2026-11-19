@@ -1,0 +1,128 @@
+{% extends 'pokedex/base.html' %}
+{% load pokedex_tags %}
+{% block title %}{{ pokemon.name_fr }}{% endblock %}
+
+{% block content %}
+<nav class="detail-nav">
+  {% if previous_id %}
+  <a class="nav-arrow" id="prev-link" href="{% url 'pokemon_detail' previous_id %}">
+    <span class="arrow">←</span>
+    <span><small>N°{{ previous_id|pad3 }}</small>Précédent</span>
+  </a>
+  {% else %}<span></span>{% endif %}
+  <span class="muted keyboard-hint">Astuce : flèches ← → du clavier</span>
+  {% if next_id %}
+  <a class="nav-arrow right" id="next-link" href="{% url 'pokemon_detail' next_id %}">
+    <span><small>N°{{ next_id|pad3 }}</small>Suivant</span>
+    <span class="arrow">→</span>
+  </a>
+  {% endif %}
+</nav>
+
+<article class="detail type-bg-{{ pokemon.type1.name }}">
+  <div class="detail-hero">
+    <div class="detail-visual">
+      <span class="detail-number">#{{ pokemon.number }}</span>
+      <img id="artwork" src="{{ pokemon.artwork }}" data-normal="{{ pokemon.artwork }}" data-shiny="{{ pokemon.artwork_shiny }}" alt="{{ pokemon.name_fr }}" width="320" height="320">
+      <div class="visual-actions">
+        {% if pokemon.artwork_shiny %}<button type="button" class="chip" id="shiny-toggle" aria-pressed="false">✨ Chromatique</button>{% endif %}
+        {% if pokemon.cry %}<button type="button" class="chip" id="cry-button" data-src="{{ pokemon.cry }}">🔊 Cri</button>{% endif %}
+      </div>
+    </div>
+    <div class="detail-info">
+      <h1>{{ pokemon.name_fr }} <small class="muted">{{ pokemon.name|title }}</small></h1>
+      <p class="genus">{{ pokemon.genus_fr }}</p>
+      <div class="types">
+        {% for t in pokemon.types %}{% include 'pokedex/_type_badge.html' with type=t %}{% endfor %}
+        {% if pokemon.is_legendary %}<span class="chip chip-gold">Légendaire</span>{% endif %}
+        {% if pokemon.is_mythical %}<span class="chip chip-gold">Fabuleux</span>{% endif %}
+      </div>
+      <p class="description">{{ pokemon.description_fr }}</p>
+      <dl class="facts">
+        <div><dt>Taille</dt><dd>{{ pokemon.height_m|floatformat:1 }} m</dd></div>
+        <div><dt>Poids</dt><dd>{{ pokemon.weight_kg|floatformat:1 }} kg</dd></div>
+        <div><dt>Génération</dt><dd>{{ pokemon.generation }}</dd></div>
+        <div><dt>Talents</dt><dd>
+          {% for a in pokemon.abilities %}{{ a.name_fr }}{% if a.hidden %} <small class="muted">(caché)</small>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </dd></div>
+      </dl>
+
+      <form class="add-team" method="post" action="{% url 'pokemon_add_to_team' pokemon.id %}">
+        {% csrf_token %}
+        <label for="team-select">Ajouter à une équipe</label>
+        <div class="inline-form">
+          <select name="team" id="team-select">
+            {% for t in teams_available %}<option value="{{ t.id }}">{{ t.name }} ({{ t.n }}/5)</option>{% endfor %}
+            <option value="new">➕ Nouvelle équipe</option>
+          </select>
+          <button class="btn" type="submit">Ajouter</button>
+        </div>
+        {% if teams_with %}<p class="muted small">Déjà dans : {% for t in teams_with %}<a href="{{ t.get_absolute_url }}">{{ t.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      </form>
+    </div>
+  </div>
+</article>
+
+<div class="detail-grid">
+  <section class="panel">
+    <h2>Statistiques de base</h2>
+    <ul class="stats">
+      {% for label, value in pokemon.stats %}
+      <li>
+        <span class="stat-label">{{ label }}</span>
+        <span class="stat-value">{{ value }}</span>
+        <span class="stat-bar"><span class="{{ value|stat_class }}" style="width: {% widthratio value 255 100 %}%"></span></span>
+      </li>
+      {% endfor %}
+      <li class="stat-total"><span class="stat-label">Total</span><span class="stat-value">{{ pokemon.total_stats }}</span><span></span></li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Faiblesses &amp; résistances</h2>
+    {% for label, css, types in matchups %}
+      {% if types %}
+      <div class="matchup matchup-{{ css }}">
+        <h3>{{ label }}</h3>
+        <div class="types">{% for t in types %}{% include 'pokedex/_type_badge.html' with type=t small=True %}{% endfor %}</div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </section>
+
+  <section class="panel">
+    <h2>Capacités de combat</h2>
+    <table class="moves-table">
+      <thead><tr><th>Capacité</th><th>Type</th><th>Cat.</th><th>Puiss.</th><th>Préc.</th><th>PP</th></tr></thead>
+      <tbody>
+        {% for m in moves %}
+        <tr>
+          <td>{{ m.name_fr }}</td>
+          <td>{% include 'pokedex/_type_badge.html' with type=m.type small=True %}</td>
+          <td>{% if m.damage_class == 'special' %}<span title="Spéciale">✦ Spé.</span>{% else %}<span title="Physique">✊ Phy.</span>{% endif %}</td>
+          <td>{{ m.power }}</td>
+          <td>{{ m.accuracy|default:'—' }}</td>
+          <td>{{ m.pp }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% if pokemon.evolutions|length > 1 %}
+  <section class="panel evolutions-panel">
+    <h2>Évolutions</h2>
+    <div class="evolutions">
+      {% for evo in pokemon.evolutions %}
+        <a href="{% url 'pokemon_detail' evo.id %}" class="evo {% if evo.id == pokemon.id %}current{% endif %}">
+          <img src="{{ evo.id|sprite_url }}" alt="{{ evo.name_fr }}" width="96" height="96" loading="lazy">
+          <span>{{ evo.name_fr }}</span>
+          <small class="muted">#{{ evo.id|pad3 }}</small>
+        </a>
+        {% if not forloop.last %}<span class="evo-arrow">›</span>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'pokedex/base.html' %}
+{% block title %}Combat{% endblock %}
+
+{% block content %}
+<section class="list-header">
+  <div>
+    <h1>Combat</h1>
+    <p class="muted">Affrontez une équipe contrôlée par l'IA, au tour par tour.</p>
+  </div>
+</section>
+
+{% if not has_teams %}
+<section class="empty-state">
+  <span class="pokeball big" aria-hidden="true"></span>
+  <h2>Il vous faut une équipe complète</h2>
+  <p class="muted">Une équipe doit contenir 5 Pokémon pour combattre.</p>
+  <a class="btn" href="{% url 'team_create' %}">Créer une équipe</a>
+</section>
+{% else %}
+<div class="setup-layout">
+  <form method="post" class="panel setup-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="message message-error">{{ form.non_field_errors|join:' ' }}</div>{% endif %}
+    <div class="field">
+      <label for="{{ form.team.id_for_label }}">{{ form.team.label }}</label>
+      {{ form.team }}
+    </div>
+    <div class="field">
+      <label for="{{ form.opponent.id_for_label }}">{{ form.opponent.label }}</label>
+      {{ form.opponent }}
+    </div>
+    <fieldset class="field difficulty">
+      <legend>{{ form.difficulty.label }}</legend>
+      {% for radio in form.difficulty %}
+        <label class="radio-pill">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <button class="btn btn-big" type="submit">⚔️ Lancer le combat</button>
+  </form>
+
+  <section class="panel rules">
+    <h2>Règles</h2>
+    <ul>
+      <li>Tous les Pokémon sont <strong>niveau 50</strong> ; leurs statistiques viennent de PokeAPI.</li>
+      <li>À chaque tour, choisissez une <strong>capacité</strong> ou <strong>changez</strong> de Pokémon (le changement passe en premier, mais l'adversaire attaque).</li>
+      <li>Le Pokémon le plus <strong>rapide</strong> attaque en premier.</li>
+      <li>Les <strong>types</strong> comptent : ×2 super efficace, ×½ peu efficace, ×0 aucun effet. Une capacité du même type que son lanceur gagne ×1,5.</li>
+      <li>Les capacités ont une <strong>précision</strong> et des <strong>PP</strong> limités. Coups critiques possibles (×1,5).</li>
+      <li>Quand un Pokémon est K.O., envoyez-en un autre. Le premier camp sans Pokémon valide perd.</li>
+      <li><strong>Facile</strong> : l'IA joue au hasard. <strong>Normal</strong> : elle vise souvent la meilleure attaque. <strong>Difficile</strong> : toujours la meilleure attaque et le meilleur remplaçant.</li>
+    </ul>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
