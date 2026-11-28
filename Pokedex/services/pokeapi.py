@@ -1,9 +1,4 @@
-"""Client minimal pour PokeAPI (https://pokeapi.co).
-
-Ce module ne touche jamais à la base de données : il se contente de télécharger
-le JSON et de le transformer en dictionnaires simples. Il peut donc être appelé
-depuis plusieurs threads en parallèle sans risque.
-"""
+"""Client PokeAPI : télécharge le JSON et le convertit en dicts (pas d'accès à la base)."""
 
 import re
 import threading
@@ -18,10 +13,9 @@ _cache = {}
 _cache_lock = threading.Lock()
 
 LANG = 'fr'
-# Types "spéciaux" de l'API qu'on ignore (pas de Pokémon qui les possède).
+# types sans Pokémon
 IGNORED_TYPES = {'unknown', 'shadow', 'stellar'}
-# Capacités offensives écartées car leur effet ne serait pas représenté (KO du lanceur,
-# tour de recharge, charge sur 2 tours, dégâts fixes...).
+# effets non gérés par le combat (KO du lanceur, recharge, attaque en 2 tours...)
 EXCLUDED_MOVES = {
     'self-destruct', 'explosion', 'hyper-beam', 'giga-impact', 'solar-beam', 'sky-attack',
     'skull-bash', 'razor-wind', 'dream-eater', 'focus-punch', 'future-sight', 'fly', 'dig',
@@ -38,7 +32,6 @@ class PokeApiError(Exception):
 
 
 def _session():
-    """Une session HTTP par thread, avec ré-essais automatiques."""
     if not hasattr(_local, 'session'):
         session = requests.Session()
         retry = Retry(total=5, backoff_factor=0.5, status_forcelist=(429, 500, 502, 503, 504))
@@ -49,7 +42,7 @@ def _session():
 
 
 def get_json(path_or_url):
-    """GET sur l'API avec cache mémoire. Accepte un chemin relatif ('pokemon/25') ou une URL."""
+    """GET avec cache mémoire. Accepte un chemin ('pokemon/25') ou une URL complète."""
     url = path_or_url if path_or_url.startswith('http') else settings.POKEAPI_BASE_URL + path_or_url
     with _cache_lock:
         if url in _cache:
@@ -73,7 +66,7 @@ def id_from_url(url):
 
 
 def localized(entries, field='name', fallback=''):
-    """Récupère la traduction française d'une liste `names` / `genera`..."""
+    """Traduction française (ou anglaise à défaut)."""
     for entry in entries:
         if entry['language']['name'] == LANG:
             return entry[field]
@@ -87,7 +80,7 @@ def clean_text(text):
     return ' '.join(text.replace('\x0c', ' ').replace('­', '').split())
 
 
-# --------------------------------------------------------------------------- types
+# Types
 
 def fetch_type_list():
     data = get_json('type?limit=100')
@@ -106,7 +99,7 @@ def fetch_type(name):
     }
 
 
-# --------------------------------------------------------------------------- capacités
+# Capacités
 
 def fetch_move(name):
     data = get_json(f'move/{name}')
@@ -122,7 +115,6 @@ def fetch_move(name):
 
 
 def is_usable_move(move):
-    """Une capacité est retenue pour le combat si elle inflige des dégâts « normaux »."""
     return (
         move['power'] is not None
         and 20 <= move['power'] <= 120
@@ -133,7 +125,7 @@ def is_usable_move(move):
     )
 
 
-# --------------------------------------------------------------------------- pokémon
+# Pokémon
 
 def _ability_name_fr(url):
     try:
@@ -143,7 +135,6 @@ def _ability_name_fr(url):
 
 
 def _evolution_chain(url):
-    """Aplatit la chaîne d'évolution en liste ordonnée [{id, name}]."""
     chain = get_json(url)['chain']
     result, queue = [], [chain]
     while queue:
@@ -154,7 +145,6 @@ def _evolution_chain(url):
 
 
 def _level_up_moves(pokemon_json):
-    """Noms des capacités apprises par montée de niveau, avec le niveau max d'apprentissage."""
     moves = {}
     for entry in pokemon_json['moves']:
         levels = [
@@ -167,7 +157,6 @@ def _level_up_moves(pokemon_json):
 
 
 def fetch_pokemon(identifier):
-    """Télécharge toutes les infos d'un Pokémon (fiche + espèce + talents + évolutions)."""
     data = get_json(f'pokemon/{identifier}')
     species = get_json(data['species']['url'])
 

@@ -17,7 +17,7 @@
     <h1>{% if q %}Résultats pour « {{ q }} »{% else %}Pokédex{% endif %}</h1>
     <p class="muted">{{ page.paginator.count }} Pokémon{% if filtered %} trouvé{{ page.paginator.count|pluralize }} sur {{ total_count }}{% endif %}</p>
   </div>
-  <a class="btn btn-ghost" href="{% url 'pokemon_random' %}">🎲 Au hasard</a>
+  <a class="btn btn-ghost" href="{% url 'pokemon_random' %}">Au hasard</a>
 </section>
 
 <form class="filters" method="get">

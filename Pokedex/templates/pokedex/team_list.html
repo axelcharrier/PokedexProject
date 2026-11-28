@@ -7,7 +7,7 @@
     <h1>Mes équipes</h1>
     <p class="muted">Formez des équipes de {{ team_size }} Pokémon pour les envoyer au combat.</p>
   </div>
-  <a class="btn" href="{% url 'team_create' %}">➕ Nouvelle équipe</a>
+  <a class="btn" href="{% url 'team_create' %}">Nouvelle équipe</a>
 </section>
 
 {% if teams %}
@@ -48,7 +48,7 @@
     <li>
       <span class="chip {% if r.won %}chip-ok{% else %}chip-bad{% endif %}">{% if r.won %}Victoire{% else %}Défaite{% endif %}</span>
       <strong>{{ r.team_name }}</strong> contre {{ r.opponent_name }}
-      <span class="muted small">— {{ r.turns }} tour{{ r.turns|pluralize }}, {{ r.played_at|date:'d/m/Y H:i' }}</span>
+      <span class="muted small">({{ r.turns }} tour{{ r.turns|pluralize }}, {{ r.played_at|date:'d/m/Y H:i' }})</span>
     </li>
     {% endfor %}
   </ul>

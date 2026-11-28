@@ -7,7 +7,6 @@ SPRITE_URL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/p
 
 @register.filter
 def sprite_url(pokemon_id):
-    """Sprite d'un Pokémon à partir de son numéro (utile pour les évolutions non importées)."""
     return SPRITE_URL.format(pokemon_id)
 
 
@@ -48,7 +47,6 @@ def pad3(value):
 
 @register.simple_tag
 def query_with(querystring, **kwargs):
-    """Ajoute/remplace des paramètres dans une querystring existante (pagination)."""
     from django.http import QueryDict
     params = QueryDict(querystring, mutable=True)
     for key, val in kwargs.items():

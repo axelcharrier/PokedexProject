@@ -1,7 +1,3 @@
-/* =====================================================================
-   Pokédex — feuille de style
-   ===================================================================== */
-
 :root {
   --red: #e3350d;
   --red-dark: #b5280a;
@@ -66,7 +62,7 @@ img { image-rendering: auto; }
 
 .container { width: min(1200px, 100% - 2rem); margin: 1.5rem auto 3rem; flex: 1; }
 
-/* ------------------------------------------------------------ barre du haut */
+/* Barre du haut */
 .topbar {
   background: linear-gradient(180deg, var(--red), var(--red-dark));
   color: #fff;
@@ -115,14 +111,14 @@ img { image-rendering: auto; }
   90% { transform: rotate(-6deg); }
 }
 
-/* ------------------------------------------------------------ messages */
+/* Messages */
 .messages { width: min(1200px, 100% - 2rem); margin: 1rem auto 0; display: grid; gap: .5rem; }
 .message { padding: .8rem 1.1rem; border-radius: 12px; font-weight: 700; background: #eef2ff; border-left: 5px solid #6366f1; }
 .message-success { background: #e8f8ef; border-color: var(--ok); }
 .message-error { background: #fdecec; border-color: var(--bad); }
 .message-warning { background: #fff6e0; border-color: var(--warn); margin-bottom: 1.2rem; }
 
-/* ------------------------------------------------------------ boutons, chips */
+/* Boutons, chips */
 .btn {
   display: inline-flex; align-items: center; gap: .4rem; justify-content: center;
   border: 0; border-radius: 999px; padding: .65rem 1.3rem; font: inherit; font-weight: 800;
@@ -156,7 +152,7 @@ button.chip[aria-pressed="true"] { background: #fff4c2; }
 }
 .type-badge.small { padding: .15rem .6rem; font-size: .72rem; }
 
-/* ------------------------------------------------------------ en-têtes de page */
+/* En-têtes de page */
 .list-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
 .list-header p { margin: 0; }
 .actions { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
@@ -175,7 +171,7 @@ select:focus, input:focus { outline: none; border-color: var(--red); }
 .filters select { min-width: 150px; text-transform: none; font-weight: 600; letter-spacing: 0; color: var(--ink); }
 .reset-link { font-weight: 800; padding-bottom: .55rem; }
 
-/* ------------------------------------------------------------ grille de Pokémon */
+/* Grille de Pokémon */
 .poke-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1.1rem; }
 .poke-card {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: .3rem;
@@ -199,7 +195,7 @@ select:focus, input:focus { outline: none; border-color: var(--red); }
 .empty-state { text-align: center; padding: 3rem 1rem; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); }
 .empty-state pre { display: inline-block; background: #1f2430; color: #ffde7a; padding: .8rem 1.2rem; border-radius: 10px; }
 
-/* ------------------------------------------------------------ fiche détaillée */
+/* Fiche détaillée */
 .detail-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem; }
 .nav-arrow {
   display: flex; align-items: center; gap: .7rem; background: var(--card); padding: .55rem 1.1rem; border-radius: 999px;
@@ -274,7 +270,7 @@ select:focus, input:focus { outline: none; border-color: var(--red); }
 .evo.current { background: #fff1ec; box-shadow: inset 0 0 0 2px var(--red); }
 .evo-arrow { font-size: 2rem; color: var(--muted); }
 
-/* ------------------------------------------------------------ équipes */
+/* Équipes */
 .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.1rem; }
 .team-card { background: var(--card); border-radius: var(--radius); padding: 1.1rem 1.3rem; box-shadow: var(--shadow); color: var(--ink); transition: transform .2s, box-shadow .2s; display: block; }
 .team-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); text-decoration: none; }
@@ -325,7 +321,7 @@ select:focus, input:focus { outline: none; border-color: var(--red); }
   border: 4px solid #d5d9e2; opacity: .8; transform: scale(.7);
 }
 
-/* ------------------------------------------------------------ combat : préparation */
+/* Combat : préparation */
 .setup-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
 .setup-form select { width: 100%; }
 .difficulty { border: 0; padding: 0; display: flex; gap: .5rem; flex-wrap: wrap; }
@@ -336,7 +332,7 @@ select:focus, input:focus { outline: none; border-color: var(--red); }
 .radio-pill input:focus-visible + span { outline: 3px solid var(--red); }
 .rules ul { padding-left: 1.1rem; line-height: 1.6; margin: 0; }
 
-/* ------------------------------------------------------------ combat : arène */
+/* Combat : arène */
 .battle-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .battle-header h1 { font-size: 1.5rem; margin: 0; }
 .battle-header p { margin: 0; }
@@ -456,10 +452,10 @@ select:focus, input:focus { outline: none; border-color: var(--red); }
 .battle-result h2 { font-size: 2.2rem; }
 .battle-result .btn-ghost { color: var(--ink); }
 
-/* ------------------------------------------------------------ pied de page */
+/* Pied de page */
 .footer { text-align: center; color: var(--muted); padding: 1.5rem; font-size: .85rem; }
 
-/* ------------------------------------------------------------ responsive */
+/* Responsive */
 @media (max-width: 860px) {
   .topbar-inner { flex-wrap: wrap; gap: .7rem; }
   .search { margin-left: 0; width: 100%; }

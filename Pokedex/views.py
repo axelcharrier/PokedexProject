@@ -32,7 +32,6 @@ def type_chart():
 
 
 def defensive_matchups(defender_types):
-    """Classe les 18 types attaquants selon leur efficacité contre `defender_types`."""
     groups = {4: [], 2: [], 0.5: [], 0.25: [], 0: []}
     for attacking in Type.objects.all():
         multiplier = attacking.multiplier_against(defender_types)
@@ -47,7 +46,7 @@ def defensive_matchups(defender_types):
     ]
 
 
-# =========================================================================== Pokédex
+# Pokédex
 
 def pokemon_list(request):
     q = request.GET.get('q', '').strip()
@@ -73,7 +72,7 @@ def pokemon_list(request):
         pokemons = pokemons.filter(generation=int(gen_filter))
     pokemons = pokemons.order_by(SORTS[sort][1], 'id')
 
-    # Recherche par nom avec un seul résultat : on va directement sur la fiche.
+    # un seul résultat : on ouvre directement la fiche
     if q and not type_filter and not gen_filter and pokemons.count() == 1:
         return redirect(pokemons.first())
 
@@ -99,7 +98,7 @@ def pokemon_detail(request, pokemon_id):
     if not 1 <= pokemon_id <= MAX_POKEMON_ID:
         raise Http404('Ce Pokémon n\'existe pas.')
     try:
-        # Les Pokémon non importés sont récupérés à la volée sur PokeAPI puis enregistrés.
+        # import à la volée si absent de la base
         pokemon = get_or_import_pokemon(pokemon_id)
     except PokeApiError as exc:
         messages.error(request, f'Impossible de charger le Pokémon n°{pokemon_id} : {exc}')
@@ -145,7 +144,7 @@ def pokemon_add_to_team(request, pokemon_id):
     return redirect(pokemon)
 
 
-# =========================================================================== Équipes
+# Équipes
 
 def team_list(request):
     teams = Team.objects.prefetch_related('members__pokemon__type1', 'members__pokemon__type2')
@@ -160,7 +159,6 @@ def team_detail(request, team_id):
     team = get_object_or_404(Team, pk=team_id)
     pokemons = team.ordered_pokemons()
     all_types = list(Type.objects.all())
-    # Pour chaque type attaquant : combien de membres y sont vulnérables / résistants.
     coverage = []
     for attacking in all_types:
         weak = sum(1 for p in pokemons if attacking.multiplier_against(p.type_names) > 1)
@@ -197,7 +195,6 @@ def team_edit(request, team_id):
 
 
 def _pokemon_picker_data():
-    """Données pour l'aperçu des sprites dans le formulaire d'équipe."""
     return {p.id: p.sprite for p in Pokemon.objects.only('id', 'sprite')}
 
 
@@ -213,7 +210,6 @@ def team_delete(request, team_id):
 def team_remove_member(request, team_id, pokemon_id):
     team = get_object_or_404(Team, pk=team_id)
     team.members.filter(pokemon_id=pokemon_id).delete()
-    # On recompacte les positions.
     for position, member in enumerate(team.members.all()):
         if member.position != position:
             member.position = position
@@ -221,7 +217,7 @@ def team_remove_member(request, team_id, pokemon_id):
     return redirect(team)
 
 
-# =========================================================================== Combat
+# Combat
 
 def battle_setup(request):
     if request.session.get(SESSION_BATTLE) and request.session[SESSION_BATTLE]['phase'] != 'over':
@@ -268,7 +264,7 @@ def battle_arena(request):
         request.session.modified = True
         return redirect('battle_arena')  # Post/Redirect/Get : un F5 ne rejoue pas le tour
 
-    # Les PV « avant » servent à animer la barre de vie côté navigateur.
+    # PV d'avant le tour, pour animer les barres de vie
     hp_before = state.pop('hp_before', None)
     active_before = state.pop('active_before', None)
     request.session.modified = True

@@ -1,10 +1,9 @@
-/* Petites améliorations côté navigateur. Le site fonctionne aussi sans JavaScript. */
 (function () {
   'use strict';
 
   const isTyping = () => ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
 
-  /* --- Fiche Pokémon : flèches du clavier pour passer au précédent / suivant --- */
+  // Fiche Pokémon : flèches du clavier pour passer au précédent / suivant
   document.addEventListener('keydown', (event) => {
     if (isTyping() || event.altKey || event.ctrlKey || event.metaKey) return;
     const link = event.key === 'ArrowLeft' ? document.getElementById('prev-link')
@@ -12,7 +11,7 @@
     if (link) window.location.href = link.href;
   });
 
-  /* --- Fiche Pokémon : version chromatique et cri --- */
+  // Fiche Pokémon : version chromatique et cri
   const shinyToggle = document.getElementById('shiny-toggle');
   const artwork = document.getElementById('artwork');
   if (shinyToggle && artwork) {
@@ -29,7 +28,7 @@
     cryButton.addEventListener('click', () => { audio.currentTime = 0; audio.play(); });
   }
 
-  /* --- Formulaire d'équipe : aperçu des sprites + remplissage aléatoire --- */
+  // Formulaire d'équipe : aperçu des sprites + remplissage aléatoire
   const spritesData = document.getElementById('sprites-data');
   if (spritesData) {
     const sprites = JSON.parse(spritesData.textContent);
@@ -54,7 +53,7 @@
     });
   }
 
-  /* --- Combat : déroulé du tour, barres de vie animées --- */
+  // Combat : déroulé du tour, barres de vie animées
   const log = document.querySelector('.battle-log');
   if (log) {
     const controls = document.getElementById('controls');
@@ -62,7 +61,7 @@
     const bars = document.querySelectorAll('.arena .hp-bar > span[data-from]');
     const counter = document.querySelector('[data-count-from]');
 
-    // On repart des PV d'avant le tour, puis on anime vers la valeur actuelle.
+    // on part des PV d'avant le tour
     const targets = Array.from(bars).map((bar) => {
       const target = bar.style.width;
       bar.style.transition = 'none';
@@ -73,7 +72,7 @@
     const startHp = counter ? parseInt(counter.dataset.countFrom, 10) : 0;
     if (counter) counter.textContent = startHp;
 
-    // Les animations « touché / K.O. » sont rejouées au moment des dégâts.
+    // animations touché / K.O. rejouées au moment des dégâts
     const sprites = Array.from(document.querySelectorAll('.arena .sprite')).map((img) => {
       const anim = Array.from(img.classList).find((c) => c === 'anim-hit' || c === 'anim-ko');
       if (anim) img.classList.remove(anim);
@@ -92,7 +91,7 @@
       }, i * delay);
     });
 
-    // Les dégâts s'affichent à peu près au moment où la ligne « perd X PV » apparaît.
+    // synchronisé avec la ligne « perd X PV »
     const damageIndex = Math.max(0, lines.findIndex((l) => l.classList.contains('log-damage')));
     setTimeout(() => {
       bars.forEach((bar, i) => {
@@ -113,7 +112,7 @@
 
     setTimeout(() => controls?.classList.remove('busy'), lines.length * delay);
 
-    // Évite le double-clic qui enverrait deux actions.
+    // évite le double envoi
     document.querySelectorAll('.controls form').forEach((form) => {
       form.addEventListener('submit', () => controls?.classList.add('busy'));
     });

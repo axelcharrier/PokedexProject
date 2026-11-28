@@ -35,19 +35,18 @@
         <label class="radio-pill">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
       {% endfor %}
     </fieldset>
-    <button class="btn btn-big" type="submit">⚔️ Lancer le combat</button>
+    <button class="btn btn-big" type="submit">Lancer le combat</button>
   </form>
 
   <section class="panel rules">
     <h2>Règles</h2>
     <ul>
-      <li>Tous les Pokémon sont <strong>niveau 50</strong> ; leurs statistiques viennent de PokeAPI.</li>
-      <li>À chaque tour, choisissez une <strong>capacité</strong> ou <strong>changez</strong> de Pokémon (le changement passe en premier, mais l'adversaire attaque).</li>
-      <li>Le Pokémon le plus <strong>rapide</strong> attaque en premier.</li>
-      <li>Les <strong>types</strong> comptent : ×2 super efficace, ×½ peu efficace, ×0 aucun effet. Une capacité du même type que son lanceur gagne ×1,5.</li>
-      <li>Les capacités ont une <strong>précision</strong> et des <strong>PP</strong> limités. Coups critiques possibles (×1,5).</li>
-      <li>Quand un Pokémon est K.O., envoyez-en un autre. Le premier camp sans Pokémon valide perd.</li>
-      <li><strong>Facile</strong> : l'IA joue au hasard. <strong>Normal</strong> : elle vise souvent la meilleure attaque. <strong>Difficile</strong> : toujours la meilleure attaque et le meilleur remplaçant.</li>
+      <li>Tous les Pokémon sont niveau 50.</li>
+      <li>Chaque tour : une attaque ou un changement de Pokémon. Le plus rapide attaque en premier.</li>
+      <li>Les types comptent (×2, ×½, ×0), et une attaque du type du lanceur fait ×1,5.</li>
+      <li>Les attaques peuvent rater et ont des PP limités.</li>
+      <li>Le premier camp sans Pokémon valide perd.</li>
+      <li>IA facile : au hasard. Normal : vise souvent la meilleure attaque. Difficile : toujours.</li>
     </ul>
   </section>
 </div>

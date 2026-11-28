@@ -1,18 +1,6 @@
-"""Moteur de combat au tour par tour.
+"""Moteur de combat au tour par tour (règles détaillées dans le README).
 
-L'état complet d'un combat est un simple dictionnaire sérialisable en JSON :
-il est stocké dans la session Django entre deux requêtes. La classe `Battle`
-manipule cet état ; elle ne dépend pas de la base de données, ce qui la rend
-facile à tester.
-
-Règles (inspirées des jeux, simplifiées) :
-- tous les Pokémon sont niveau 50, statistiques calculées à partir des stats de base ;
-- chaque tour, le joueur choisit une capacité ou change de Pokémon ;
-- un changement passe toujours en premier, sinon le plus rapide attaque en premier ;
-- dégâts = formule officielle simplifiée × STAB (1,5) × efficacité du type × critique (1,5) × aléa (0,85–1) ;
-- une capacité peut rater selon sa précision et consomme des PP ;
-- sans PP, le Pokémon utilise « Lutte » (50 de puissance, 1/4 des PV max en contrecoup) ;
-- le premier camp dont les 5 Pokémon sont K.O. perd.
+L'état du combat est un dict JSON gardé en session ; ce module n'accède pas à la base.
 """
 
 import random
@@ -29,13 +17,12 @@ PLAYER, AI = 'player', 'ai'
 
 
 def compute_stat(base, is_hp=False):
-    """Statistique au niveau 50 avec IV parfaits (31) et sans EV."""
+    # niveau 50, IV à 31, sans EV
     value = (2 * base + 31) * LEVEL // 100
     return value + LEVEL + 10 if is_hp else value + 5
 
 
 def build_fighter(pokemon):
-    """Transforme un modèle Pokemon en combattant (dict JSON)."""
     max_hp = compute_stat(pokemon.hp, is_hp=True)
     return {
         'id': pokemon.id,
@@ -81,12 +68,10 @@ def new_battle_state(player_name, player_pokemons, ai_name, ai_pokemons, difficu
 
 class Battle:
     def __init__(self, state, type_chart, rng=None):
-        """`type_chart` : {type: {'double': [...], 'half': [...], 'none': [...]}}"""
+        # type_chart : {type: {'double': [...], 'half': [...], 'none': [...]}}
         self.state = state
         self.chart = type_chart
         self.rng = rng or random.Random()
-
-    # ------------------------------------------------------------------ accès pratiques
 
     def side(self, who):
         return self.state[who]
@@ -109,8 +94,6 @@ class Battle:
     def log(self, text, kind='info'):
         self.state['log'].append({'text': text, 'kind': kind})
 
-    # ------------------------------------------------------------------ calculs
-
     def effectiveness(self, move_type, defender_types):
         if move_type is None:
             return 1.0
@@ -126,7 +109,7 @@ class Battle:
         return multiplier
 
     def base_damage(self, attacker, defender, move):
-        """Dégâts sans aléa ni critique (utilisé aussi par l'IA pour estimer)."""
+        # sans aléa ni critique, sert aussi à l'IA pour estimer
         if move['damage_class'] == 'special':
             atk, dfn = attacker['stats']['sp_attack'], defender['stats']['sp_defense']
         else:
@@ -138,8 +121,6 @@ class Battle:
     def usable_moves(self, fighter):
         moves = [i for i, m in enumerate(fighter['moves']) if m['pp'] > 0]
         return moves
-
-    # ------------------------------------------------------------------ actions
 
     def attack(self, who, move_index):
         attacker, defender = self.active(who), self.active(self.other(who))
@@ -204,8 +185,6 @@ class Battle:
             self.log(f"{side['name']} envoie {fighter['name']} !", AI)
         self.state['anim'][who] = 'enter'
 
-    # ------------------------------------------------------------------ IA
-
     def ai_choose_move(self):
         fighter, target = self.active(AI), self.active(PLAYER)
         usable = self.usable_moves(fighter)
@@ -234,10 +213,8 @@ class Battle:
 
         return max(candidates, key=matchup)
 
-    # ------------------------------------------------------------------ déroulement d'un tour
-
     def play(self, action, index):
-        """Joue l'action du joueur. `action` vaut 'move' ou 'switch'. Lève ValueError si invalide."""
+        # action : 'move' ou 'switch'. ValueError si l'action est invalide.
         if self.is_over:
             raise ValueError('Le combat est terminé.')
         self.state['log'] = []

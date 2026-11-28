@@ -11,8 +11,6 @@ class PokemonChoiceField(forms.ModelChoiceField):
 
 
 class TeamForm(forms.ModelForm):
-    """Nom de l'équipe + 5 emplacements (au moins un rempli, pas de doublon)."""
-
     class Meta:
         model = Team
         fields = ['name']
@@ -25,7 +23,7 @@ class TeamForm(forms.ModelForm):
         for i in range(TEAM_SIZE):
             self.fields[f'slot{i}'] = PokemonChoiceField(
                 queryset=queryset, required=False, label=f'Pokémon {i + 1}',
-                empty_label='— Libre —',
+                empty_label='(libre)',
                 initial=current[i].pk if i < len(current) else None,
             )
 
@@ -67,6 +65,6 @@ class BattleSetupForm(forms.Form):
         super().__init__(*args, **kwargs)
         teams = complete_teams()
         self.fields['team'].queryset = teams
-        self.fields['opponent'].choices = [('random', '🎲 Équipe aléatoire')] + [
+        self.fields['opponent'].choices = [('random', 'Équipe aléatoire')] + [
             (str(t.pk), f'Équipe « {t.name} »') for t in teams
         ]

@@ -10,7 +10,7 @@
     <p class="muted">{{ pokemons|length }}/5 Pokémon · total des stats {{ total_stats }} · {{ team.wins }} V / {{ team.losses }} D</p>
   </div>
   <div class="actions">
-    {% if team.is_complete %}<a class="btn" href="{% url 'battle_setup' %}?team={{ team.id }}">⚔️ Combattre</a>{% endif %}
+    {% if team.is_complete %}<a class="btn" href="{% url 'battle_setup' %}?team={{ team.id }}">Combattre</a>{% endif %}
     <a class="btn btn-ghost" href="{% url 'team_edit' team.id %}">Modifier</a>
     <form method="post" action="{% url 'team_delete' team.id %}" onsubmit="return confirm('Supprimer l\'équipe « {{ team.name|escapejs }} » ?');">
       {% csrf_token %}<button class="btn btn-danger" type="submit">Supprimer</button>

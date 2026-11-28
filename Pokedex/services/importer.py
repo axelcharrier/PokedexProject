@@ -1,8 +1,4 @@
-"""Import des données PokeAPI vers la base SQLite.
-
-Les téléchargements sont faits en parallèle (threads) mais toutes les écritures
-en base se font dans le thread principal : SQLite n'aime pas les écritures concurrentes.
-"""
+"""Import PokeAPI -> SQLite. Téléchargements en parallèle, écritures dans le thread principal."""
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -20,7 +16,7 @@ def _noop(*args, **kwargs):
 
 
 def _parallel(func, items, workers, on_done=_noop):
-    """Applique func à chaque item en parallèle. Renvoie {item: résultat} et la liste des erreurs."""
+    """Renvoie ({item: résultat}, erreurs)."""
     results, errors = {}, []
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(func, item): item for item in items}
@@ -35,7 +31,6 @@ def _parallel(func, items, workers, on_done=_noop):
 
 
 def import_types(workers=8):
-    """Importe les 18 types et leurs tables d'efficacité (ne fait rien s'ils sont déjà là)."""
     names = pokeapi.fetch_type_list()
     missing = [n for n in names if not Type.objects.filter(name=n).exists()]
     if not missing:
@@ -50,7 +45,7 @@ def import_types(workers=8):
 
 
 def _ensure_moves(names, workers, progress=_noop):
-    """Télécharge les capacités pas encore connues. Renvoie {nom: Move} pour toutes les capacités utilisables."""
+    """Renvoie {nom: Move} ; télécharge celles qui manquent."""
     known = {m.name: m for m in Move.objects.select_related('type').filter(name__in=names)}
     missing = [n for n in names if n not in known]
     done = [0]
@@ -72,8 +67,7 @@ def _ensure_moves(names, workers, progress=_noop):
 
 
 def select_moves(pokemon_types, candidates, count=MOVES_PER_POKEMON):
-    """Choisit les meilleures capacités : d'abord une par type du Pokémon (bonus STAB),
-    puis on complète en privilégiant la variété de types pour la couverture."""
+    """Une capacité par type du Pokémon (STAB), puis des types variés."""
 
     def score(move):
         stab = 1.5 if move.type.name in pokemon_types else 1.0
@@ -126,7 +120,7 @@ def _save_pokemon(data, moves_by_name):
 
 
 def import_pokemons(ids, workers=8, progress=_noop):
-    """Importe une liste de Pokémon (par numéro). `progress(étape, fait, total)` est appelé au fil de l'eau."""
+    """progress(étape, fait, total) est appelé pendant l'import."""
     import_types(workers)
 
     ids = list(ids)
@@ -148,7 +142,7 @@ def import_pokemons(ids, workers=8, progress=_noop):
 
 
 def get_or_import_pokemon(pokemon_id):
-    """Renvoie le Pokémon depuis la base, ou l'importe à la volée depuis l'API s'il n'y est pas."""
+    """Depuis la base, sinon importé depuis l'API."""
     pokemon = Pokemon.objects.filter(id=pokemon_id).first()
     if pokemon:
         return pokemon

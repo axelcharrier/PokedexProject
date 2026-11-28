@@ -9,14 +9,12 @@ MAX_POKEMON_ID = 1025  # dernier Pokémon connu de l'API (navigation au-delà de
 
 
 def normalize(text):
-    """Minuscules sans accents : « Salamèche » -> « salameche »."""
+    """« Salamèche » -> « salameche »"""
     decomposed = unicodedata.normalize('NFKD', text or '')
     return ''.join(c for c in decomposed if not unicodedata.combining(c)).lower().strip()
 
 
 class Type(models.Model):
-    """Type élémentaire (Feu, Eau...) et sa table d'efficacité offensive."""
-
     name = models.CharField(max_length=20, unique=True)  # nom anglais (clé PokeAPI)
     name_fr = models.CharField(max_length=30)
     double_damage_to = models.JSONField(default=list)
@@ -30,7 +28,6 @@ class Type(models.Model):
         return self.name_fr
 
     def multiplier_against(self, defender_type_names):
-        """Multiplicateur de dégâts de ce type contre une liste de types défenseurs."""
         multiplier = 1.0
         for defender in defender_type_names:
             if defender in self.no_damage_to:
@@ -43,8 +40,6 @@ class Type(models.Model):
 
 
 class Move(models.Model):
-    """Capacité offensive utilisable en combat."""
-
     PHYSICAL, SPECIAL = 'physical', 'special'
 
     name = models.CharField(max_length=50, unique=True)
@@ -60,8 +55,6 @@ class Move(models.Model):
 
 
 class Pokemon(models.Model):
-    """Un Pokémon importé depuis PokeAPI. La clé primaire est son numéro de Pokédex."""
-
     id = models.PositiveIntegerField(primary_key=True)
     name = models.CharField(max_length=50, unique=True)
     name_fr = models.CharField(max_length=50)
@@ -151,8 +144,6 @@ class Pokemon(models.Model):
 
 
 class Team(models.Model):
-    """Équipe de 5 Pokémon créée par l'utilisateur."""
-
     name = models.CharField('nom', max_length=40, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     wins = models.PositiveIntegerField(default=0)
@@ -175,7 +166,6 @@ class Team(models.Model):
         return self.members.count() == TEAM_SIZE
 
     def add_pokemon(self, pokemon):
-        """Ajoute un Pokémon à la première place libre. Lève ValidationError si impossible."""
         used = set(self.members.values_list('position', flat=True))
         if len(used) >= TEAM_SIZE:
             raise ValidationError(f"L'équipe « {self.name} » est déjà complète.")
@@ -198,12 +188,10 @@ class TeamMember(models.Model):
         ]
 
     def __str__(self):
-        return f'{self.team} – {self.pokemon}'
+        return f'{self.team} : {self.pokemon}'
 
 
 class BattleRecord(models.Model):
-    """Historique des combats terminés."""
-
     team = models.ForeignKey(Team, on_delete=models.SET_NULL, null=True, related_name='battles')
     team_name = models.CharField(max_length=40)
     opponent_name = models.CharField(max_length=60)

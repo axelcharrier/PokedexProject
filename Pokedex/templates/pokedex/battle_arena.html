@@ -1,6 +1,6 @@
 {% extends 'pokedex/base.html' %}
 {% load pokedex_tags %}
-{% block title %}Combat — Tour {{ state.turn }}{% endblock %}
+{% block title %}Combat, tour {{ state.turn }}{% endblock %}
 {% block body_class %}battle-page{% endblock %}
 
 {% block content %}
@@ -11,7 +11,7 @@
   </div>
   {% if state.phase != 'over' %}
   <form method="post" action="{% url 'battle_forfeit' %}" onsubmit="return confirm('Abandonner le combat ?');">
-    {% csrf_token %}<button class="btn btn-ghost btn-small" type="submit">🏳️ Abandonner</button>
+    {% csrf_token %}<button class="btn btn-ghost btn-small" type="submit">Abandonner</button>
   </form>
   {% endif %}
 </div>
@@ -60,7 +60,7 @@
 
 {% if state.phase == 'over' %}
 <section class="battle-result {% if state.winner == 'player' %}win{% else %}lose{% endif %}">
-  <h2>{% if state.winner == 'player' %}🏆 Victoire !{% else %}💀 Défaite…{% endif %}</h2>
+  <h2>{% if state.winner == 'player' %}Victoire !{% else %}Défaite{% endif %}</h2>
   <p>Combat terminé en {{ state.turn|add:'-1' }} tour{{ state.turn|add:'-1'|pluralize }}. Il vous restait {{ player.alive }} Pokémon valide{{ player.alive|pluralize }}.</p>
   <div class="actions center">
     <form method="post" action="{% url 'battle_reset' %}">{% csrf_token %}<button class="btn btn-big" type="submit">Nouveau combat</button></form>
